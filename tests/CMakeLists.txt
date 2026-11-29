@@ -21,5 +21,16 @@ target_include_directories(publisher_tests PRIVATE
     ${CMAKE_SOURCE_DIR}/src
 )
 
+# The RTSP client test loads the FFmpeg DLLs, which are not on PATH when FFmpeg
+# comes from deps/ffmpeg instead of MSYS2.
+if(FFMPEG_ROOT)
+    file(GLOB FFMPEG_DLLS "${FFMPEG_ROOT}/bin/*.dll")
+    if(FFMPEG_DLLS)
+        add_custom_command(TARGET publisher_tests POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    ${FFMPEG_DLLS} $<TARGET_FILE_DIR:publisher_tests>)
+    endif()
+endif()
+
 enable_testing()
 add_test(NAME publisher_tests COMMAND publisher_tests)
