@@ -100,11 +100,7 @@ bool RtspPublisherClient::connect(const RtspConfig& config,
     // Allocate a reusable AVPacket to avoid per-send-packet heap allocation.
     impl_->pkt = av_packet_alloc();
     if (!impl_->pkt) {
-        avio_closep(&impl_->fmt_ctx->pb);
-        avformat_free_context(impl_->fmt_ctx);
-        impl_->fmt_ctx = nullptr;
-        impl_->video_stream = nullptr;
-        connected_ = false;
+        disconnect();
         error = "Failed to allocate reusable AVPacket";
         return false;
     }
@@ -153,9 +149,9 @@ bool RtspPublisherClient::send_packet(const EncodedPacket& pkt) {
 void RtspPublisherClient::disconnect() {
     if (!impl_->fmt_ctx) return;
 
-    if (connected_) {
-        av_write_trailer(impl_->fmt_ctx);
-    }
+    // The RTSP muxer releases its socket only in write_trailer, so this must run
+    // even after a send failure cleared connected_.
+    av_write_trailer(impl_->fmt_ctx);
     // Close the underlying AVIOContext before freeing the format context to
     // avoid socket/handle leaks and interference with subsequent reconnects.
     if (impl_->fmt_ctx->pb && impl_->fmt_ctx->oformat &&

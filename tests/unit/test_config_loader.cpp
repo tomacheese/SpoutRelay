@@ -186,6 +186,7 @@ extern int run_frame_pump_tests();
 extern int run_gpu_texture_snapshot_tests();
 extern int run_supervisor_logic_tests();
 extern int run_url_redact_tests();
+extern int run_rtsp_publisher_client_tests();
 
 void test_invalid_rtsp_url_prefix_fails() {
     const std::string json = R"({
@@ -502,6 +503,7 @@ int main() {
     run_gpu_texture_snapshot_tests();
     run_supervisor_logic_tests();
     run_url_redact_tests();
+    run_rtsp_publisher_client_tests();
 
     printf("\nAll tests passed.\n");
     return 0;
