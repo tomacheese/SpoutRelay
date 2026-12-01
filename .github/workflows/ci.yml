@@ -31,7 +31,14 @@ jobs:
   calc-version:
     name: 🔢 Calculate next version
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request_target'
+    needs:
+      - approval-gate
+    # No status-check function (always()/!cancelled()) on purpose: the implicit success()
+    # skips this job unless approval-gate succeeded. Closed-and-unmerged PRs are excluded
+    # because the gate is a no-op for closed events and nothing consumes the tag there
+    if: >-
+      github.event_name == 'pull_request_target' &&
+      (github.event.action != 'closed' || github.event.pull_request.merged == true)
     permissions:
       contents: write
 
@@ -46,7 +53,7 @@ jobs:
         with:
           # Merged: use the base branch (master); not merged: use the PR head SHA
           ref: ${{ github.event.pull_request.merged == true && github.base_ref || github.event.pull_request.head.sha }}
-          allow-unsafe-pr-checkout: true
+          allow-unsafe-pr-checkout: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository }}
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -62,16 +69,50 @@ jobs:
           # GITHUB_SHA of pull_request_target may not point at the post-merge HEAD, so specify it explicitly
           commit_sha: ${{ steps.checkout.outputs.commit }}
 
+  post-approval-request:
+    name: 📢 Request fork PR approval
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'pull_request_target' &&
+      github.event.pull_request.head.repo.full_name != github.repository &&
+      (github.event.action == 'opened' || github.event.action == 'reopened')
+    permissions:
+      pull-requests: write
+    steps:
+      - name: 📝 Post approval request comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr comment ${{ github.event.pull_request.number }} \
+            --repo '${{ github.repository }}' \
+            --body '⚠️ **This fork PR needs build approval**
+
+          The build will not start until a repository maintainer approves the **`fork-pr-build`** environment.
+
+          Open the [workflow run awaiting approval](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}?pr=${{ github.event.pull_request.number }}) and approve it.'
+
+  approval-gate:
+    name: 🔐 Fork PR approval gate
+    runs-on: ubuntu-latest
+    # Only non-closed fork PRs require the fork-pr-build environment; all other events pass immediately (empty environment)
+    environment: ${{ (github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository && github.event.action != 'closed') && 'fork-pr-build' || '' }}
+    steps:
+      - name: Approved
+        run: echo "Build approved"
+
   cpp-build:
     name: 🏗️ Build & Test (Windows / MinGW64)
     runs-on: windows-latest
     needs:
       - calc-version
+      - approval-gate
     # calc-version can be skipped (push/pull_request/workflow_dispatch events), so
-    # treat skipped as success. Also skip the build for closed, unmerged PRs
+    # treat skipped as success. approval-gate is checked explicitly because always()
+    # disables the implicit success(). Also skip the build for closed, unmerged PRs
     if: >-
       always() &&
       (needs.calc-version.result == 'success' || needs.calc-version.result == 'skipped') &&
+      (needs.approval-gate.result == 'success' || needs.approval-gate.result == 'skipped') &&
       (github.event.action != 'closed' || github.event.pull_request.merged == true)
     permissions:
       contents: write
@@ -85,7 +126,7 @@ jobs:
           # pull_request_target: base branch if merged, PR head SHA if not
           # otherwise (push/pull_request/workflow_dispatch): github.sha
           ref: "${{ github.event.pull_request.merged == true && github.base_ref || github.event.pull_request.head.sha || github.sha }}"
-          allow-unsafe-pr-checkout: true
+          allow-unsafe-pr-checkout: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository }}
 
       - name: 🏗 Setup MSYS2 / MinGW64
         uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
@@ -209,17 +250,24 @@ jobs:
     if: always()
     needs:
       - calc-version
+      - approval-gate
       - cpp-build
 
     steps:
       - name: 🔍 Check build status
         run: |
           calc_result="${{ needs.calc-version.result }}"
+          approval_result="${{ needs.approval-gate.result }}"
           build_result="${{ needs.cpp-build.result }}"
           echo "calc-version: $calc_result"
+          echo "approval-gate: $approval_result"
           echo "cpp-build: $build_result"
           if [ "$calc_result" != "success" ] && [ "$calc_result" != "skipped" ]; then
             echo "Version calculation failed"
+            exit 1
+          fi
+          if [ "$approval_result" != "success" ] && [ "$approval_result" != "skipped" ]; then
+            echo "Fork PR build rejected or timed out"
             exit 1
           fi
           if [ "$build_result" != "success" ] && [ "$build_result" != "skipped" ]; then
