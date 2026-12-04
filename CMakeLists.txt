@@ -29,7 +29,7 @@ Used when pkg-config is unavailable.")
     if(NOT EXISTS "${FFMPEG_ROOT}/include")
         message(FATAL_ERROR
             "FFmpeg not found.\n"
-            "  Option A (MSYS2): pacman -S mingw-w64-x86_64-ffmpeg\n"
+            "  Option A (MSYS2): pacman -S mingw-w64-ucrt-x86_64-ffmpeg\n"
             "  Option B (manual): place a BtbN shared build at deps/ffmpeg/\n"
             "                     or pass -DFFMPEG_ROOT=<path> to cmake.")
     endif()

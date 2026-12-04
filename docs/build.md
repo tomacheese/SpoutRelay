@@ -10,7 +10,7 @@ GCC 15.2.0 (MinGW-w64) is recommended. It can be installed with [Scoop](https://
 scoop install gcc
 ```
 
-Alternatively, use the MSYS2 MinGW64 toolchain, as CI does.
+Alternatively, use the MSYS2 UCRT64 toolchain, as CI does.
 
 ### Build tools
 
@@ -27,7 +27,7 @@ The following are required.
 Either option works:
 
 - **Local tree**: download `ffmpeg-master-latest-win64-lgpl-shared.zip` from [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds/releases), extract it and place the contents in `deps/ffmpeg/` (or pass `-DFFMPEG_ROOT=<path>` to CMake).
-- **pkg-config / MSYS2**: if `pkg-config` finds `libavcodec`, `libavformat`, `libavutil`, `libswscale` and `libswresample`, they are used instead (for example `pacman -S mingw-w64-x86_64-ffmpeg`).
+- **pkg-config / MSYS2**: if `pkg-config` finds `libavcodec`, `libavformat`, `libavutil`, `libswscale` and `libswresample`, they are used instead (for example `pacman -S mingw-w64-ucrt-x86_64-ffmpeg`).
 
 ```text
 deps/ffmpeg/
@@ -64,7 +64,7 @@ Both are downloaded automatically by CMake `FetchContent` at configure time. No 
 cmake -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=toolchain-mingw.cmake
 ```
 
-`toolchain-mingw.cmake` defaults to the standard MSYS2/MinGW64 install path (`/mingw64/bin`). If MinGW is installed elsewhere, override it with `-DMINGW_BIN=...` / `-DMINGW_ROOT=...` or the `MINGW_BIN` / `MINGW_ROOT` environment variables.
+`toolchain-mingw.cmake` defaults to the standard MSYS2/UCRT64 install path (`/ucrt64/bin`). If MinGW is installed elsewhere, override it with `-DMINGW_BIN=...` / `-DMINGW_ROOT=...` or the `MINGW_BIN` / `MINGW_ROOT` environment variables.
 
 ### 2. Build (all targets)
 
