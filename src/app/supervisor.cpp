@@ -443,7 +443,6 @@ void Supervisor::handle_connecting_output() {
     frame_pump_ = std::make_unique<FramePump>();
     frame_pump_->start(spout_monitor_, config_.spout.poll_interval_ms);
 
-    last_frame_time_ms_.store(time_utils::now_ms());
     start_encode_thread();
     rtsp_backoff_.reset(config_.rtsp.reconnect_delay_ms);
     reconnect_attempts_ = 0;
@@ -682,7 +681,6 @@ void Supervisor::handle_reconfiguring() {
     last_source_height_ = current_height_;
 
     frame_pump_->start(spout_monitor_, config_.spout.poll_interval_ms);
-    last_frame_time_ms_.store(time_utils::now_ms());
     start_encode_thread();
     // Announce the restart after a resolution change via publish_started.
     // As in handle_connecting_output(), this lets tests/monitoring detect it.
@@ -738,7 +736,6 @@ void Supervisor::handle_reconnecting_output() {
     // Reset backoff on success
     rtsp_backoff_.reset(config_.rtsp.reconnect_delay_ms);
     reconnect_attempts_ = 0;
-    last_frame_time_ms_.store(time_utils::now_ms());
     // Send the first frame after reconnecting as an IDR.
     // It is inserted into the GOP without resetting the encoder, so PTS stays continuous.
     // This lets the receiver show video without a black screen right after connecting.
@@ -867,7 +864,6 @@ void Supervisor::encode_publish_thread_func() {
             freeze_meta     = meta;
             has_freeze      = true;
             content_changed = true;
-            last_frame_time_ms_.store(time_utils::now_ms());
             metrics_->increment_frames_received();
             log_->log_frame_received(meta.sequence, meta.width, meta.height);
 

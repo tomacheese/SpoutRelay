@@ -92,7 +92,6 @@ void run_failed_send_cycle(int port) {
     RtspConfig cfg;
     cfg.url             = "rtsp://127.0.0.1:" + std::to_string(port) + "/live";
     cfg.connect_timeout_ms = 5000;
-    cfg.send_timeout_ms    = 500;
 
     EncoderController::CodecInfo codec;
     codec.codec_id = AV_CODEC_ID_H264;

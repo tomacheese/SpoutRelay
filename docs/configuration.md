@@ -38,7 +38,6 @@ spout-relay.exe --config config/config.json
   "rtsp": {
     "url": "rtsp://192.168.0.100:8554/live",
     "connect_timeout_ms": 5000,
-    "send_timeout_ms": 5000,
     "max_reconnect_attempts": 5,
     "reconnect_delay_ms": 1000,
     "reconnect_max_delay_ms": 30000,
@@ -144,7 +143,6 @@ For hardware codecs (names containing `nvenc`, `amf` or `qsv`) the `tune` option
 |-----|------|---------|-------------|
 | `url` | string | **required** | RTSP server URL; must start with `rtsp://`. Example: `rtsp://192.168.0.100:8554/live` |
 | `connect_timeout_ms` | int | `5000` | RTSP connection timeout (ms) |
-| `send_timeout_ms` | int | `5000` | Packet send timeout (ms) |
 | `max_reconnect_attempts` | int | `5` | Maximum reconnection attempts. Exceeding it leads to `FATAL` |
 | `reconnect_delay_ms` | int | `1000` | Initial reconnect wait (ms) |
 | `reconnect_max_delay_ms` | int | `30000` | Upper bound of the reconnect wait (ms) |
@@ -207,7 +205,6 @@ The following are checked at startup:
 - `spout.poll_interval_ms` > 0
 - `spout.frame_timeout_ms` > 0
 - `rtsp.connect_timeout_ms` > 0
-- `rtsp.send_timeout_ms` > 0
 - `rtsp.max_reconnect_attempts` ≥ 0
 - `rtsp.reconnect_delay_ms` > 0
 - `rtsp.reconnect_max_delay_ms` > 0

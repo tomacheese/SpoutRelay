@@ -188,7 +188,7 @@ When you add a new abnormal-case scenario (for example a new state transition or
 The following need things such as RTSP server authentication settings or special tools that change the Spout sender's resolution freely, so the automated E2E tests do not cover them. Check them manually when your change relates to them.
 
 - Connecting and reconnecting with an RTSP server that requires authentication (user name/password)
-- Behaviour when RTSP server timeout settings change (boundary values of `connect_timeout_ms` / `send_timeout_ms`)
+- Behaviour when RTSP server timeout settings change (boundary values of `connect_timeout_ms`)
 - Reconnection when the codec accepted by the RTSP server changes (for example after a server restart)
 - Spout sources with extreme resolutions (very small or large, for example 64x64 or above 3840x2160)
 - **First-connection check in GPU mode (`h264_nvenc`)**: on a real GPU machine, start `spout-relay.exe` against an already running Spout sender and confirm that `SPOUT_RECEIVE_FAILED` is not recorded in `logs/*.jsonl` and the state goes directly `CONNECTING_OUTPUT → STREAMING` (this verifies the fix for the black frames caused by the first-connection timing of the argument-less `ReceiveTexture()`)

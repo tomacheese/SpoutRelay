@@ -180,7 +180,6 @@ $PlaceholderConfig = @"
   "rtsp": {
     "url": "rtsp://127.0.0.1:8554/spout-e2e",
     "connect_timeout_ms": 5000,
-    "send_timeout_ms": 5000,
     "max_reconnect_attempts": 10,
     "reconnect_delay_ms": 1000,
     "reconnect_max_delay_ms": 10000,
@@ -328,7 +327,6 @@ $Libx264Config = @"
   "rtsp": {
     "url": "rtsp://127.0.0.1:8554/spout-e2e",
     "connect_timeout_ms": 5000,
-    "send_timeout_ms": 5000,
     "max_reconnect_attempts": 10,
     "reconnect_delay_ms": 1000,
     "reconnect_max_delay_ms": 10000,
@@ -629,7 +627,6 @@ Write-Host "`n--- Test 11: max_reconnect_attempts exceeded → FATAL ---"
   "rtsp": {
     "url": "rtsp://127.0.0.1:8554/spout-e2e",
     "connect_timeout_ms": 1500,
-    "send_timeout_ms": 1500,
     "max_reconnect_attempts": 2,
     "reconnect_delay_ms": 400,
     "reconnect_max_delay_ms": 2000,
