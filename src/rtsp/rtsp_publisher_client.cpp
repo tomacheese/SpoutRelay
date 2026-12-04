@@ -13,7 +13,6 @@ struct RtspPublisherClient::Impl {
     AVFormatContext* fmt_ctx      = nullptr;
     AVStream*        video_stream = nullptr;
     AVPacket*        pkt          = nullptr;
-    int              fps          = 30;
 };
 
 RtspPublisherClient::RtspPublisherClient()
@@ -94,7 +93,6 @@ bool RtspPublisherClient::connect(const RtspConfig& config,
 
     impl_->fmt_ctx      = fmt_ctx;
     impl_->video_stream = st;
-    impl_->fps          = codec_info.fps;
     connected_          = true;
 
     // Allocate a reusable AVPacket to avoid per-send-packet heap allocation.
@@ -104,12 +102,6 @@ bool RtspPublisherClient::connect(const RtspConfig& config,
         error = "Failed to allocate reusable AVPacket";
         return false;
     }
-
-    // Apply per-write timeout so av_interleaved_write_frame cannot block forever
-    if (impl_->fmt_ctx->pb)
-        av_opt_set_int(impl_->fmt_ctx->pb, "rw_timeout",
-                       static_cast<int64_t>(config.send_timeout_ms) * 1000,
-                       AV_OPT_SEARCH_CHILDREN);
 
     return true;
 }

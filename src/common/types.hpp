@@ -85,7 +85,6 @@ struct EncoderConfig {
 struct RtspConfig {
     std::string url;
     int connect_timeout_ms          = 5000;
-    int send_timeout_ms             = 5000;
     int max_reconnect_attempts      = 5;
     int reconnect_delay_ms          = 1000;
     int reconnect_max_delay_ms      = 30000;

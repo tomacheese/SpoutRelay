@@ -26,7 +26,6 @@
   "rtsp": {
     "url": "rtsp://127.0.0.1:8554/spout-e2e",
     "connect_timeout_ms": 1500,
-    "send_timeout_ms": 1500,
     "max_reconnect_attempts": 2,
     "reconnect_delay_ms": 400,
     "reconnect_max_delay_ms": 2000,

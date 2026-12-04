@@ -359,10 +359,10 @@ void test_non_positive_connect_timeout_fails() {
     printf("[PASS] test_non_positive_connect_timeout_fails\n");
 }
 
-void test_non_positive_send_timeout_fails() {
+void test_legacy_send_timeout_key_is_ignored() {
     const std::string json = R"({
       "spout": { "sender_name": "TestSender" },
-      "rtsp": { "url": "rtsp://host/path", "send_timeout_ms": 0 },
+      "rtsp": { "url": "rtsp://host/path", "connect_timeout_ms": 3000, "send_timeout_ms": 0 },
       "encoder": { "fps": 30, "bitrate_kbps": 4000 }
     })";
     auto path = write_temp_config(json);
@@ -370,8 +370,10 @@ void test_non_positive_send_timeout_fails() {
     std::string err;
     bool ok = ConfigLoader::load(path, cfg, err);
     cleanup(path);
-    VERIFY_MSG(!ok, "rtsp.send_timeout_ms <= 0 should fail validation");
-    printf("[PASS] test_non_positive_send_timeout_fails\n");
+    VERIFY_MSG(ok, err.c_str());
+    VERIFY(cfg.rtsp.url == "rtsp://host/path");
+    VERIFY(cfg.rtsp.connect_timeout_ms == 3000);
+    printf("[PASS] test_legacy_send_timeout_key_is_ignored\n");
 }
 
 void test_negative_max_reconnect_attempts_fails() {
@@ -483,7 +485,7 @@ int main() {
     test_non_positive_poll_interval_fails();
     test_non_positive_frame_timeout_fails();
     test_non_positive_connect_timeout_fails();
-    test_non_positive_send_timeout_fails();
+    test_legacy_send_timeout_key_is_ignored();
     test_negative_max_reconnect_attempts_fails();
     test_non_positive_reconnect_delay_fails();
     test_non_positive_reconnect_max_delay_fails();

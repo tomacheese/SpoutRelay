@@ -121,7 +121,6 @@ function New-MultiConfig {
         rtsp = [ordered]@{
             url                          = $RtspUrl
             connect_timeout_ms           = 5000
-            send_timeout_ms              = 5000
             max_reconnect_attempts       = 10
             reconnect_delay_ms           = 1000
             reconnect_max_delay_ms       = 10000

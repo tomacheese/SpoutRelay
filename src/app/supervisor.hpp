@@ -75,7 +75,6 @@ private:
     std::atomic<bool>     resolution_changed_flag_{false};
     std::atomic<uint32_t> pending_width_{0};
     std::atomic<uint32_t> pending_height_{0};
-    std::atomic<int64_t>  last_frame_time_ms_{0};
 
     BackoffState rtsp_backoff_;
     time_utils::Stopwatch probe_timer_;

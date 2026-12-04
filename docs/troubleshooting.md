@@ -167,7 +167,7 @@ This can happen with an old FFmpeg. Use an FFmpeg with avcodec 62 or later (the 
 **Causes and fixes:**
 
 - **Insufficient network bandwidth**: lower `encoder.bitrate_kbps` (for example 4000 → 2000)
-- **Send timeout too short**: raise `rtsp.send_timeout_ms` (for example 5000 → 10000)
+- **Socket timeout too short**: raise `rtsp.connect_timeout_ms` (for example 5000 → 10000); it also bounds socket read/write waits, so connection attempts become longer too
 - **MediaMTX settings**: increase `writeQueueSize` in `mediamtx.yml`
 
 ### Reconnects exceed `max_reconnect_attempts` and the state goes `FATAL`
